@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULSU Interactive Logo</title>
+    
+    <!-- Added: Link to Google Fonts for 'Poppins' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(to bottom, #e0f0ff, #ffffff);
+        /* This font will now work correctly */
+        font-family: 'Poppins', sans-serif; 
+        overflow: hidden;
+      }
+
+      .container {
+        position: relative;
+        width: 500px;
+        height: 500px;
+      }
+
+      /* Central Logo */
+      .center-circle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: #007BFF;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 48px;
+        font-weight: bold;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        z-index: 2;
+      }
+
+      /* Character */
+      .character {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        top: -100px; /* Starts off-screen */
+        left: 50%;
+        transform: translateX(-50%);
+        background: url('https://i.imgur.com/7yUvePI.png') no-repeat center/contain;
+        z-index: 3;
+        transition: transform 0.3s ease;
+      }
+
+      /* Radial Icons */
+      .icon {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        transition: transform 0.3s ease, background 0.3s ease;
+        z-index: 1;
+      }
+
+      .icon:hover {
+        transform: scale(1.2);
+        background: #007BFF;
+        color: white;
+      }
+      
+      /* Added: Style for the text inside the icon */
+      .icon span {
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      /* Radial positions */
+      .icon1 { top: 0; left: 50%; transform: translate(-50%, -50%);}
+      .icon2 { top: 20%; right: 0; transform: translate(50%, -50%);}
+      .icon3 { bottom: 20%; right: 0; transform: translate(50%, 50%);}
+      .icon4 { bottom: 0; left: 50%; transform: translate(-50%, 50%);}
+      .icon5 { bottom: 20%; left: 0; transform: translate(-50%, 50%);}
+      .icon6 { top: 20%; left: 0; transform: translate(-50%, -50%);}
+
+      /* Lightning lines */
+      .line {
+        position: absolute;
+        width: 2px;
+        background: #007BFF;
+        transform-origin: top;
+        top: 50%;
+        left: 50%;
+        z-index: 0;
+      }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="center-circle">U</div>
+  <div class="character" id="character"></div>
+
+  <!-- Added: data-link attribute is great for linking! -->
+  <div class="icon icon1" data-link="https://example.com/1"><span>1</span></div>
+  <div class="icon icon2" data-link="https://example.com/2"><span>2</span></div>
+  <div class="icon icon3" data-link="https://example.com/3"><span>3</span></div>
+  <div class="icon icon4" data-link="https://example.com/4"><span>4</span></div>
+  <div class="icon icon5" data-link="https://example.com/5"><span>5</span></div>
+  <div class="icon icon6" data-link="https://example.com/6"><span>6</span></div>
+
+  <!-- Lines connecting icons to center -->
+  <div class="line" id="line1"></div>
+  <div class="line" id="line2"></div>
+  <div class="line" id="line3"></div>
+  <div class="line" id="line4"></div>
+  <div class="line" id="line5"></div>
+  <div class="line" id="line6"></div>
+</div>
+
+<script>
+  const character = document.getElementById('character');
+  const icons = document.querySelectorAll('.icon');
+
+  // --- ANIMATION ON PAGE LOAD ---
+  // Animate character jumping from the top to the center
+  window.addEventListener('load', () => {
+    character.animate([
+      // Keyframes for the animation
+      { top: '-100px' }, // Start position (off-screen)
+      { top: '50%', offset: 0.7 }, // Move to the middle of the container
+      { top: 'calc(50% - 60px)' } // End position (adjusted for character height)
+    ], {
+      duration: 1500, // Animation lasts 1.5 seconds
+      easing: 'cubic-bezier(.5,1.5,.5,1)', // A fun, bouncy easing effect
+      fill: 'forwards' // Keeps the character at the final position
+    });
+  });
+
+  // --- INTERACTIVE HOVER EFFECT ---
+  // Rotate the character to face the icon being hovered over
+  icons.forEach(icon => {
+    icon.addEventListener('mouseenter', () => {
+      // Get the position of the character and the icon
+      const rectC = character.getBoundingClientRect();
+      const rectI = icon.getBoundingClientRect();
+      
+      // Calculate the angle between them in degrees
+      const angle = Math.atan2(rectI.top - rectC.top, rectI.left - rectC.left) * 180 / Math.PI;
+      
+      // Apply the rotation to the character
+      character.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+    });
+
+    // --- CLICK TO OPEN LINK ---
+    // When an icon is clicked, open the link from its data-link attribute
+    icon.addEventListener('click', () => {
+      window.open(icon.dataset.link, '_blank');
+    });
+  });
+
+  // --- DYNAMIC LINE DRAWING ---
+  // This function calculates and draws the lines from the center to each icon
+  function positionLines() {
+    icons.forEach((icon, index) => {
+      // Get the specific line for the current icon
+      const line = document.getElementById('line' + (index+1));
+      
+      // Get the position of the center circle and the icon
+      const cRect = document.querySelector('.center-circle').getBoundingClientRect();
+      const iRect = icon.getBoundingClientRect();
+      
+      // Calculate the distance (x, y) between the center and the icon
+      const x = iRect.left + iRect.width/2 - (cRect.left + cRect.width/2);
+      const y = iRect.top + iRect.height/2 - (cRect.top + cRect.height/2);
+      
+      // Calculate the length of the line using the Pythagorean theorem
+      const length = Math.sqrt(x*x + y*y);
+      
+      // Calculate the angle of the line
+      const angle = Math.atan2(y, x) * 180 / Math.PI;
+      
+      // Apply the calculated length and angle to the line
+      line.style.height = length + 'px';
+      line.style.transform = `rotate(${angle}deg) translateY(-50%)`;
+    });
+  }
+
+  // Re-draw the lines whenever the window is resized or on initial load
+  window.addEventListener('resize', positionLines);
+  window.addEventListener('load', positionLines);
+
+</script>
+
+</body>
+</html>
